@@ -5,14 +5,16 @@ from fastapi import (
     Depends,
     APIRouter,
     status,
-    Form,
 )
 
 from .dependencies import (
     prefetch_movie,
 )
 from .crud import MOVIES
-from schemas.movie import Movie
+from schemas.movie import (
+    Movie,
+    MovieCreate,
+)
 
 router = APIRouter(prefix="/movies", tags=["Movies"])
 
@@ -31,17 +33,11 @@ def read_movies_list():
     status_code=status.HTTP_201_CREATED,
 )
 def create_movie(
-    title: Annotated[str, Form()],
-    description: Annotated[str, Form()],
-    year: Annotated[int, Form()],
-    duration: Annotated[int, Form()],
+    movie_create: MovieCreate,
 ):
     return Movie(
         id=random.randint(5, 20),
-        title=title,
-        description=description,
-        year=year,
-        duration=duration,
+        **movie_create.model_dump(),
     )
 
 
