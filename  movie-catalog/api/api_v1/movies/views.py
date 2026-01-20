@@ -1,4 +1,3 @@
-import random
 from typing import Annotated
 
 from fastapi import (
@@ -36,7 +35,6 @@ def create_movie(
     movie_create: MovieCreate,
 ):
     return Movie(
-        id=random.randint(5, 20),
         **movie_create.model_dump(),
     )
 
