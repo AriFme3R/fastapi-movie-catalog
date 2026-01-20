@@ -9,7 +9,7 @@ from fastapi import (
 from .dependencies import (
     prefetch_movie,
 )
-from .crud import MOVIES
+from .crud import storage
 from schemas.movie import (
     Movie,
     MovieCreate,
@@ -22,8 +22,8 @@ router = APIRouter(prefix="/movies", tags=["Movies"])
     "/",
     response_model=list[Movie],
 )
-def read_movies_list():
-    return MOVIES
+def read_movies_list() -> list[Movie]:
+    return storage.get()
 
 
 @router.post(
@@ -32,15 +32,13 @@ def read_movies_list():
     status_code=status.HTTP_201_CREATED,
 )
 def create_movie(
-    movie_create: MovieCreate,
-):
-    return Movie(
-        **movie_create.model_dump(),
-    )
+    movie_in: MovieCreate,
+) -> Movie:
+    return storage.create(movie_in=movie_in)
 
 
 @router.get(
-    "/{movie_id}",
+    "/{slug}",
     response_model=Movie,
 )
 def get_movie_details_by_id(
