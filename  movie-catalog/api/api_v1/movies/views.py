@@ -1,6 +1,12 @@
+import random
 from typing import Annotated
 
-from fastapi import Depends, APIRouter
+from fastapi import (
+    Depends,
+    APIRouter,
+    status,
+    Form,
+)
 
 from .dependencies import (
     prefetch_movie,
@@ -17,6 +23,26 @@ router = APIRouter(prefix="/movies", tags=["Movies"])
 )
 def read_movies_list():
     return MOVIES
+
+
+@router.post(
+    "/",
+    response_model=Movie,
+    status_code=status.HTTP_201_CREATED,
+)
+def create_movie(
+    title: Annotated[str, Form()],
+    description: Annotated[str, Form()],
+    year: Annotated[int, Form()],
+    duration: Annotated[int, Form()],
+):
+    return Movie(
+        id=random.randint(5, 20),
+        title=title,
+        description=description,
+        year=year,
+        duration=duration,
+    )
 
 
 @router.get(
