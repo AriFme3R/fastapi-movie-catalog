@@ -13,7 +13,11 @@ from api import router as api_router
 from schemas.movie import Movie
 
 
-app = FastAPI(title="Movie-catalog")
+app = FastAPI(
+    title="Movie-catalog",
+)
+
+app.include_router(api_router)
 
 
 @app.get("/")
