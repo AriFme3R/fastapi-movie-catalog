@@ -9,7 +9,11 @@ from starlette import status
 from api.api_v1.movies.crud import storage
 from api.api_v1.movies.dependencies import prefetch_movie
 
-from schemas.movie import Movie, MovieUpdate
+from schemas.movie import (
+    Movie,
+    MovieUpdate,
+    MoviePartialUpdate,
+)
 
 router = APIRouter(
     prefix="/{slug}",
@@ -52,6 +56,20 @@ def update_movie_details(
     movie_in: MovieUpdate,
 ):
     return storage.update(
+        movie=movie,
+        movie_in=movie_in,
+    )
+
+
+@router.patch(
+    "/",
+    response_model=Movie,
+)
+def update_partial_movie_details(
+    movie: MovieBySlug,
+    movie_in: MoviePartialUpdate,
+) -> Movie:
+    return storage.update_partial(
         movie=movie,
         movie_in=movie_in,
     )
