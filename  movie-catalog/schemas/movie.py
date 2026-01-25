@@ -51,9 +51,18 @@ class MoviePartialUpdate(MovieBase):
     duration: int | None = None
 
 
+class MovieRead(MovieBase):
+    """
+    Модель для чтения данных
+    """
+
+    slug: str
+
+
 class Movie(MovieBase):
     """
     Модель фильма
     """
 
     slug: str
+    notes: int = 42
