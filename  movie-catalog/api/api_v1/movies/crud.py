@@ -1,4 +1,9 @@
-from pydantic import BaseModel, ValidationError
+import logging
+
+from pydantic import (
+    BaseModel,
+    ValidationError,
+)
 
 from schemas.movie import (
     Movie,
@@ -9,16 +14,20 @@ from schemas.movie import (
 
 from core.config import FILEPATH_TO_STORAGE
 
+log = logging.getLogger(__name__)
+
 
 class MoviesStorage(BaseModel):
     slug_to_movie: dict[str, Movie] = {}
 
     def save_state(self) -> None:
         FILEPATH_TO_STORAGE.write_text(self.model_dump_json(indent=2))
+        log.info("Saved movies to storage file.")
 
     @classmethod
     def from_state(cls):
         if not FILEPATH_TO_STORAGE.exists():
+            log.info("Movies storage file doesn't exist.")
             return MoviesStorage()
         return cls.model_validate_json(FILEPATH_TO_STORAGE.read_text())
 
@@ -66,6 +75,8 @@ class MoviesStorage(BaseModel):
 
 try:
     storage = MoviesStorage.from_state()
+    log.warning("Recovered data from storage file.")
 except ValidationError:
     storage = MoviesStorage()
     storage.save_state()
+    log.warning("Rewritten storage file of validation error.")
