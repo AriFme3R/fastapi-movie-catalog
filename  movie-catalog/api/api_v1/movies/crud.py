@@ -3,6 +3,7 @@ from pydantic import BaseModel
 from schemas.movie import (
     Movie,
     MovieCreate,
+    MovieUpdate,
 )
 
 
@@ -27,6 +28,15 @@ class MoviesStorage(BaseModel):
 
     def delete(self, movie: Movie) -> None:
         self.delete_by_slug(slug=movie.slug)
+
+    def update(
+        self,
+        movie: Movie,
+        movie_in: MovieUpdate,
+    ) -> Movie:
+        for field, value in movie_in:
+            setattr(movie, field, value)
+        return movie
 
 
 storage = MoviesStorage()
