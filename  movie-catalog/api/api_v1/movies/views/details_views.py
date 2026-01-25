@@ -43,6 +43,20 @@ def get_movie_details(
     return movie
 
 
+@router.put(
+    "/",
+    response_model=Movie,
+)
+def update_movie_details(
+    movie: MovieBySlug,
+    movie_in: MovieUpdate,
+):
+    return storage.update(
+        movie=movie,
+        movie_in=movie_in,
+    )
+
+
 @router.delete(
     "/",
     status_code=status.HTTP_204_NO_CONTENT,
