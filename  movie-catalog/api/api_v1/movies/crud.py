@@ -1,4 +1,4 @@
-from pydantic import BaseModel
+from pydantic import BaseModel, ValidationError
 
 from schemas.movie import (
     Movie,
@@ -7,9 +7,20 @@ from schemas.movie import (
     MoviePartialUpdate,
 )
 
+from core.config import FILEPATH_TO_STORAGE
+
 
 class MoviesStorage(BaseModel):
     slug_to_movie: dict[str, Movie] = {}
+
+    def save_state(self) -> None:
+        FILEPATH_TO_STORAGE.write_text(self.model_dump_json(indent=2))
+
+    @classmethod
+    def from_state(cls):
+        if not FILEPATH_TO_STORAGE.exists():
+            return MoviesStorage()
+        return cls.model_validate_json(FILEPATH_TO_STORAGE.read_text())
 
     def get(self) -> list[Movie]:
         return list(self.slug_to_movie.values())
@@ -22,10 +33,12 @@ class MoviesStorage(BaseModel):
             **movie_in.model_dump(),
         )
         self.slug_to_movie[movie.slug] = movie
+        self.save_state()
         return movie
 
     def delete_by_slug(self, slug: str) -> None:
         self.slug_to_movie.pop(slug, None)
+        self.save_state()
 
     def delete(self, movie: Movie) -> None:
         self.delete_by_slug(slug=movie.slug)
@@ -37,6 +50,7 @@ class MoviesStorage(BaseModel):
     ) -> Movie:
         for field, value in movie_in:
             setattr(movie, field, value)
+        self.save_state()
         return movie
 
     def update_partial(
@@ -46,26 +60,12 @@ class MoviesStorage(BaseModel):
     ) -> Movie:
         for field, value in movie_in.model_dump(exclude_unset=True).items():
             setattr(movie, field, value)
+        self.save_state()
         return movie
 
 
-storage = MoviesStorage()
-
-storage.create(
-    MovieCreate(
-        slug="Harry",
-        title="Harry Potter",
-        description="Some description",
-        year=2002,
-        duration=150,
-    ),
-)
-storage.create(
-    MovieCreate(
-        slug="Ring",
-        title="Lord's of the ring",
-        description="Some description",
-        year=2000,
-        duration=200,
-    ),
-)
+try:
+    storage = MoviesStorage.from_state()
+except ValidationError:
+    storage = MoviesStorage()
+    storage.save_state()
