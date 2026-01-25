@@ -9,7 +9,7 @@ from starlette import status
 from api.api_v1.movies.crud import storage
 from api.api_v1.movies.dependencies import prefetch_movie
 
-from schemas.movie import Movie
+from schemas.movie import Movie, MovieUpdate
 
 router = APIRouter(
     prefix="/{slug}",
@@ -27,16 +27,18 @@ router = APIRouter(
     },
 )
 
+MovieBySlug = Annotated[
+    Movie,
+    Depends(prefetch_movie),
+]
+
 
 @router.get(
     "/",
     response_model=Movie,
 )
-def get_movie_details_by_id(
-    movie: Annotated[
-        Movie,
-        Depends(prefetch_movie),
-    ],
+def get_movie_details(
+    movie: MovieBySlug,
 ) -> Movie:
     return movie
 
@@ -46,9 +48,6 @@ def get_movie_details_by_id(
     status_code=status.HTTP_204_NO_CONTENT,
 )
 def delete_movie(
-    movie: Annotated[
-        Movie,
-        Depends(prefetch_movie),
-    ],
+    movie: MovieBySlug,
 ):
     storage.delete(movie=movie)
