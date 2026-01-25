@@ -7,13 +7,15 @@ from typing import Annotated
 
 from pydantic import BaseModel
 
+DescriptionString = Annotated[
+    str,
+    MaxLen(200),
+]
+
 
 class MovieBase(BaseModel):
     title: str
-    description: Annotated[
-        str,
-        MaxLen(200),
-    ] = ""
+    description: DescriptionString = ""
     year: int
     duration: int
 
@@ -35,10 +37,18 @@ class MovieUpdate(MovieBase):
     Модель для обновления данных о фильме
     """
 
-    description: Annotated[
-        str,
-        MaxLen(200),
-    ]
+    description: DescriptionString
+
+
+class MoviePartialUpdate(MovieBase):
+    """
+    Модель для частичного обновления данных о фильме
+    """
+
+    title: str | None = None
+    description: DescriptionString | None = None
+    year: int | None = None
+    duration: int | None = None
 
 
 class Movie(MovieBase):
