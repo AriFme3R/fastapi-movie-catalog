@@ -9,9 +9,11 @@ from pydantic import BaseModel
 
 
 class MovieBase(BaseModel):
-    slug: str
     title: str
-    description: str
+    description: Annotated[
+        str,
+        MaxLen(200),
+    ] = ""
     year: int
     duration: int
 
@@ -28,7 +30,20 @@ class MovieCreate(MovieBase):
     ]
 
 
+class MovieUpdate(MovieBase):
+    """
+    Модель для обновления данных о фильме
+    """
+
+    description: Annotated[
+        str,
+        MaxLen(200),
+    ]
+
+
 class Movie(MovieBase):
     """
     Модель фильма
     """
+
+    slug: str
