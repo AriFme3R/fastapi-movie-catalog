@@ -21,9 +21,8 @@ class MoviesStorage(BaseModel):
     slug_to_movie: dict[str, Movie] = {}
 
     def save_state(self) -> None:
-        for _ in range(30_000):
-            FILEPATH_TO_STORAGE.write_text(self.model_dump_json(indent=2))
-        log.info("Saved movies to storage file.")
+        FILEPATH_TO_STORAGE.write_text(self.model_dump_json(indent=2))
+        log.info("Saved movie to storage file.")
 
     @classmethod
     def from_state(cls):
