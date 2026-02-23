@@ -4,6 +4,7 @@ from fastapi import (
     HTTPException,
     status,
     BackgroundTasks,
+    Request,
 )
 
 from .crud import (
@@ -12,6 +13,15 @@ from .crud import (
 from schemas.movie import Movie
 
 log = logging.getLogger(__name__)
+
+UNSAFE_METHODS = frozenset(
+    {
+        "POST",
+        "PUT",
+        "PATCH",
+        "DELETE",
+    }
+)
 
 
 def prefetch_movie(
@@ -28,10 +38,13 @@ def prefetch_movie(
 
 
 def save_storage_state(
+    request: Request,
     background_tasks: BackgroundTasks,
 ):
     # сначала код для выполнения до входа внутрь view функции
+    log.info("Incoming %r request", request.method)
     yield
     # после yield код для выполнения после покидания view функции
-    log.info("Add background task to save storage")
-    background_tasks.add_task(storage.save_state)
+    if request.method in UNSAFE_METHODS:
+        log.info("Add background task to save storage")
+        background_tasks.add_task(storage.save_state)
