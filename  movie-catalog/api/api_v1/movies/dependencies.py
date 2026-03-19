@@ -1,4 +1,5 @@
 import logging
+from site import USER_SITE
 from typing import Annotated
 
 from fastapi import (
@@ -12,9 +13,11 @@ from fastapi import (
 from fastapi.security import (
     HTTPAuthorizationCredentials,
     HTTPBearer,
+    HTTPBasicCredentials,
+    HTTPBasic,
 )
 
-from core.config import API_TOKENS
+from core.config import API_TOKENS, USERS
 from .crud import (
     storage,
 )
@@ -35,6 +38,12 @@ UNSAFE_METHODS = frozenset(
 static_api_token = HTTPBearer(
     scheme_name="Static API token",
     description="Your static API token. Read more.",
+    auto_error=False,
+)
+
+user_basic_auth = HTTPBasic(
+    scheme_name="Basic Auth",
+    description="Basic username + password auth",
     auto_error=False,
 )
 
@@ -86,3 +95,27 @@ def api_token_required(
             status_code=status.HTTP_401_UNAUTHORIZED,
             detail="Invalid API token",
         )
+
+
+def user_basic_auth_required(
+    request: Request,
+    credentials: Annotated[
+        HTTPBasicCredentials | None,
+        Depends(user_basic_auth),
+    ] = None,
+):
+    if request.method not in UNSAFE_METHODS:
+        return
+
+    if (
+        credentials
+        and credentials.username in USERS
+        and USERS[credentials.username] == credentials.password
+    ):
+        return
+
+    raise HTTPException(
+        status_code=status.HTTP_401_UNAUTHORIZED,
+        detail="User credentials required.",
+        headers={"WWW-Authenticate": "Basic"},
+    )

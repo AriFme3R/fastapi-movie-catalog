@@ -16,3 +16,8 @@ API_TOKENS = frozenset(
         "v3Yu4KJJ9wpNRKX76j9wcQ",
     }
 )
+
+USERS: dict[str, str] = {
+    "admin": "admin",
+    "bob": "12345",
+}
