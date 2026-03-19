@@ -7,8 +7,7 @@ from fastapi.params import Depends
 from api.api_v1.movies.crud import storage
 from api.api_v1.movies.dependencies import (
     save_storage_state,
-    api_token_required,
-    user_basic_auth_required,
+    api_token_or_user_auth_required,
 )
 from schemas.movie import (
     Movie,
@@ -21,8 +20,7 @@ router = APIRouter(
     tags=["Movies"],
     dependencies=[
         Depends(save_storage_state),
-        # Depends(api_token_required),
-        Depends(user_basic_auth_required),
+        Depends(api_token_or_user_auth_required),
     ],
     responses={
         status.HTTP_401_UNAUTHORIZED: {

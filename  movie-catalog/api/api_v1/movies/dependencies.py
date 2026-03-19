@@ -74,6 +74,18 @@ def save_storage_state(
         background_tasks.add_task(storage.save_state)
 
 
+def validate_api_token(
+    api_token: HTTPAuthorizationCredentials,
+):
+    if api_token.credentials in API_TOKENS:
+        return
+
+    raise HTTPException(
+        status_code=status.HTTP_401_UNAUTHORIZED,
+        detail="Invalid API token",
+    )
+
+
 def api_token_required(
     request: Request,
     api_token: Annotated[
@@ -90,11 +102,24 @@ def api_token_required(
             detail="API token is required.",
         )
 
-    if api_token.credentials not in API_TOKENS:
-        raise HTTPException(
-            status_code=status.HTTP_401_UNAUTHORIZED,
-            detail="Invalid API token",
-        )
+    return validate_api_token(api_token)
+
+
+def validate_user_auth(
+    credentials: HTTPBasicCredentials,
+) -> None:
+
+    if (
+        credentials.username in USERS
+        and USERS[credentials.username] == credentials.password
+    ):
+        return
+
+    raise HTTPException(
+        status_code=status.HTTP_401_UNAUTHORIZED,
+        detail="User credentials required.",
+        headers={"WWW-Authenticate": "Basic"},
+    )
 
 
 def user_basic_auth_required(
@@ -107,15 +132,30 @@ def user_basic_auth_required(
     if request.method not in UNSAFE_METHODS:
         return
 
-    if (
-        credentials
-        and credentials.username in USERS
-        and USERS[credentials.username] == credentials.password
-    ):
+    return validate_user_auth(credentials)
+
+
+def api_token_or_user_auth_required(
+    request: Request,
+    api_token: Annotated[
+        HTTPAuthorizationCredentials | None,
+        Depends(static_api_token),
+    ] = None,
+    credentials: Annotated[
+        HTTPBasicCredentials | None,
+        Depends(user_basic_auth),
+    ] = None,
+):
+    if request.method not in UNSAFE_METHODS:
         return
+
+    if api_token:
+        return validate_api_token(api_token)
+
+    if credentials:
+        return validate_user_auth(credentials)
 
     raise HTTPException(
         status_code=status.HTTP_401_UNAUTHORIZED,
-        detail="User credentials required.",
-        headers={"WWW-Authenticate": "Basic"},
+        detail="API token or user-auth is required.",
     )
