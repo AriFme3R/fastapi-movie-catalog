@@ -16,14 +16,14 @@ from fastapi.security import (
     HTTPBasic,
 )
 
-from core.config import (
-    USERS,
-    REDIS_NAME_SET_TOKENS,
-)
+
 from .crud import (
     storage,
 )
-from .redis import redis_tokens
+from api.api_v1.auth.services import (
+    redis_tokens,
+    redis_users,
+)
 from schemas.movie import Movie
 
 log = logging.getLogger(__name__)
@@ -112,9 +112,9 @@ def validate_user_auth(
     credentials: HTTPBasicCredentials,
 ) -> None:
 
-    if (
-        credentials.username in USERS
-        and USERS[credentials.username] == credentials.password
+    if redis_users.validate_user_password(
+        username=credentials.username,
+        password=credentials.password,
     ):
         return
 

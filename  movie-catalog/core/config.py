@@ -10,14 +10,10 @@ LOG_FORMAT: str = (
 )
 LOG_LEVEL = logging.INFO
 
-USERS: dict[str, str] = {
-    "admin": "admin",
-    "bob": "12345",
-}
-
 REDIS_HOST = "localhost"
 REDIS_PORT = 6379
 REDIS_DB = 0
 REDIS_DB_TOKENS = 1
+REDIS_DB_USERS = 2
 
 REDIS_NAME_SET_TOKENS = "tokens"
