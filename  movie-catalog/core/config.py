@@ -10,14 +10,14 @@ LOG_FORMAT: str = (
 )
 LOG_LEVEL = logging.INFO
 
-API_TOKENS = frozenset(
-    {
-        "8GSeoCMGFEb3uPncCJwSVg",
-        "v3Yu4KJJ9wpNRKX76j9wcQ",
-    }
-)
-
 USERS: dict[str, str] = {
     "admin": "admin",
     "bob": "12345",
 }
+
+REDIS_HOST = "localhost"
+REDIS_PORT = 6379
+REDIS_DB = 0
+REDIS_DB_TOKENS = 1
+
+REDIS_NAME_SET_TOKENS = "tokens"

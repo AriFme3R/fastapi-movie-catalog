@@ -1,5 +1,4 @@
 import logging
-from site import USER_SITE
 from typing import Annotated
 
 from fastapi import (
@@ -17,10 +16,14 @@ from fastapi.security import (
     HTTPBasic,
 )
 
-from core.config import API_TOKENS, USERS
+from core.config import (
+    USERS,
+    REDIS_NAME_SET_TOKENS,
+)
 from .crud import (
     storage,
 )
+from .redis import redis_tokens
 from schemas.movie import Movie
 
 log = logging.getLogger(__name__)
@@ -77,7 +80,10 @@ def save_storage_state(
 def validate_api_token(
     api_token: HTTPAuthorizationCredentials,
 ):
-    if api_token.credentials in API_TOKENS:
+    if redis_tokens.sismember(
+        REDIS_NAME_SET_TOKENS,
+        api_token.credentials,
+    ):
         return
 
     raise HTTPException(
