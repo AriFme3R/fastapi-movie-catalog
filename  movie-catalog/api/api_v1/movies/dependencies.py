@@ -80,10 +80,7 @@ def save_storage_state(
 def validate_api_token(
     api_token: HTTPAuthorizationCredentials,
 ):
-    if redis_tokens.sismember(
-        REDIS_NAME_SET_TOKENS,
-        api_token.credentials,
-    ):
+    if redis_tokens.token_exists(api_token.credentials):
         return
 
     raise HTTPException(
@@ -98,7 +95,7 @@ def api_token_required(
         HTTPAuthorizationCredentials | None,
         Depends(static_api_token),
     ] = None,
-):
+) -> None:
     if request.method not in UNSAFE_METHODS:
         return
 
