@@ -5,7 +5,7 @@ from fastapi import (
 )
 from fastapi.params import Depends
 
-from api.api_v1.movies.crud import storage
+from api.api_v1.movies.crud import storage, MovieAlreadyExists
 from api.api_v1.movies.dependencies import (
     api_token_or_user_auth_required,
 )
@@ -64,9 +64,10 @@ def read_movies_list() -> list[Movie]:
 def create_movie(
     movie_in: MovieCreate,
 ) -> Movie:
-    if not (storage.get_by_slug(movie_in.slug)):
-        return storage.create(movie_in=movie_in)
-    raise HTTPException(
-        status_code=status.HTTP_409_CONFLICT,
-        detail=f"Movie with slug={movie_in.slug!r} already exists.",
-    )
+    try:
+        return storage.create_or_raise_if_exists(movie_in=movie_in)
+    except MovieAlreadyExists:
+        raise HTTPException(
+            status_code=status.HTTP_409_CONFLICT,
+            detail=f"Movie with slug={movie_in.slug!r} already exists.",
+        )

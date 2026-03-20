@@ -24,6 +24,14 @@ redis = Redis(
 )
 
 
+class MovieBaseError(Exception):
+    pass
+
+
+class MovieAlreadyExists(MovieBaseError):
+    pass
+
+
 class MoviesStorage(BaseModel):
 
     def get(self) -> list[Movie]:
@@ -41,6 +49,12 @@ class MoviesStorage(BaseModel):
             return Movie.model_validate_json(data)
         return None
 
+    def exists(self, slug: str) -> bool:
+        return redis.hexists(
+            name=config.REDIS_NAME_HASH_MOVIES,
+            key=slug,
+        )
+
     @classmethod
     def save_movie(cls, movie: Movie):
         redis.hset(
@@ -56,6 +70,11 @@ class MoviesStorage(BaseModel):
         self.save_movie(movie=movie)
         log.info("Created movie %s", movie)
         return movie
+
+    def create_or_raise_if_exists(self, movie_in: MovieCreate) -> Movie:
+        if not self.exists(movie_in.slug):
+            return self.create(movie_in=movie_in)
+        raise MovieAlreadyExists(movie_in.slug)
 
     def delete_by_slug(self, slug: str) -> None:
         redis.hdel(
