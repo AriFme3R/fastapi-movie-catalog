@@ -1,9 +1,11 @@
 import logging
+from pydoc import classify_class_attrs
 
 from pydantic import (
     BaseModel,
     ValidationError,
 )
+from redis import Redis
 
 from schemas.movie import (
     Movie,
@@ -13,8 +15,16 @@ from schemas.movie import (
 )
 
 from core.config import FILEPATH_TO_STORAGE
+from core import config
 
 log = logging.getLogger(__name__)
+
+redis = Redis(
+    host=config.REDIS_HOST,
+    port=config.REDIS_PORT,
+    db=config.REDIS_DB_MOVIES,
+    decode_responses=True,
+)
 
 
 class MoviesStorage(BaseModel):
@@ -45,21 +55,41 @@ class MoviesStorage(BaseModel):
         log.warning("Recovered data from storage file.")
 
     def get(self) -> list[Movie]:
-        return list(self.slug_to_movie.values())
+        return [
+            Movie.model_validate_json(value)
+            for value in redis.hvals(name=config.REDIS_NAME_HASH_MOVIES)
+        ]
 
     def get_by_slug(self, slug: str) -> Movie | None:
-        return self.slug_to_movie.get(slug)
+        data = redis.hget(
+            name=config.REDIS_NAME_HASH_MOVIES,
+            key=slug,
+        )
+        if data:
+            return Movie.model_validate_json(data)
+        return None
+
+    @classmethod
+    def save_movie(cls, movie: Movie):
+        redis.hset(
+            name=config.REDIS_NAME_HASH_MOVIES,
+            key=movie.slug,
+            value=movie.model_dump_json(),
+        )
 
     def create(self, movie_in: MovieCreate) -> Movie:
         movie = Movie(
             **movie_in.model_dump(),
         )
-        self.slug_to_movie[movie.slug] = movie
+        self.save_movie(movie=movie)
         log.info("Created movie %s", movie)
         return movie
 
     def delete_by_slug(self, slug: str) -> None:
-        self.slug_to_movie.pop(slug, None)
+        redis.hdel(
+            config.REDIS_NAME_HASH_MOVIES,
+            slug,
+        )
 
     def delete(self, movie: Movie) -> None:
         self.delete_by_slug(slug=movie.slug)
@@ -71,6 +101,7 @@ class MoviesStorage(BaseModel):
     ) -> Movie:
         for field, value in movie_in:
             setattr(movie, field, value)
+        self.save_movie(movie=movie)
         return movie
 
     def update_partial(
@@ -80,6 +111,7 @@ class MoviesStorage(BaseModel):
     ) -> Movie:
         for field, value in movie_in.model_dump(exclude_unset=True).items():
             setattr(movie, field, value)
+        self.save_movie(movie=movie)
         return movie
 
 
