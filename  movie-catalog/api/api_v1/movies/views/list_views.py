@@ -1,6 +1,7 @@
 from fastapi import (
     APIRouter,
     status,
+    HTTPException,
 )
 from fastapi.params import Depends
 
@@ -47,8 +48,25 @@ def read_movies_list() -> list[Movie]:
     "/",
     response_model=MovieRead,
     status_code=status.HTTP_201_CREATED,
+    responses={
+        status.HTTP_409_CONFLICT: {
+            "description": "Book already exists.",
+            "content": {
+                "application/json": {
+                    "example": {
+                        "detail": "Book with slug={name} already exists.",
+                    },
+                }
+            },
+        }
+    },
 )
 def create_movie(
     movie_in: MovieCreate,
 ) -> Movie:
-    return storage.create(movie_in=movie_in)
+    if not (storage.get_by_slug(movie_in.slug)):
+        return storage.create(movie_in=movie_in)
+    raise HTTPException(
+        status_code=status.HTTP_409_CONFLICT,
+        detail=f"Movie with slug={movie_in.slug!r} already exists.",
+    )
