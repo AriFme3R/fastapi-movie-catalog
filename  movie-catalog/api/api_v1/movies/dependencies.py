@@ -4,7 +4,6 @@ from typing import Annotated
 from fastapi import (
     HTTPException,
     status,
-    BackgroundTasks,
     Request,
     Depends,
 )
@@ -62,19 +61,6 @@ def prefetch_movie(
         status_code=status.HTTP_404_NOT_FOUND,
         detail=f"Movie {slug!r} not found",
     )
-
-
-def save_storage_state(
-    request: Request,
-    background_tasks: BackgroundTasks,
-):
-    # сначала код для выполнения до входа внутрь view функции
-    log.info("Incoming %r request", request.method)
-    yield
-    # после yield код для выполнения после покидания view функции
-    if request.method in UNSAFE_METHODS:
-        log.info("Add background task to save storage")
-        background_tasks.add_task(storage.save_state)
 
 
 def validate_api_token(

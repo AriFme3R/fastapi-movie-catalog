@@ -1,9 +1,7 @@
 import logging
-from pydoc import classify_class_attrs
 
 from pydantic import (
     BaseModel,
-    ValidationError,
 )
 from redis import Redis
 
@@ -14,7 +12,6 @@ from schemas.movie import (
     MoviePartialUpdate,
 )
 
-from core.config import FILEPATH_TO_STORAGE
 from core import config
 
 log = logging.getLogger(__name__)
@@ -28,31 +25,6 @@ redis = Redis(
 
 
 class MoviesStorage(BaseModel):
-    slug_to_movie: dict[str, Movie] = {}
-
-    def save_state(self) -> None:
-        FILEPATH_TO_STORAGE.write_text(self.model_dump_json(indent=2))
-        log.info("Saved movie to storage file.")
-
-    @classmethod
-    def from_state(cls):
-        if not FILEPATH_TO_STORAGE.exists():
-            log.info("Movies storage file doesn't exist.")
-            return MoviesStorage()
-        return cls.model_validate_json(FILEPATH_TO_STORAGE.read_text())
-
-    def init_storage_from_state(self) -> None:
-        try:
-            data = MoviesStorage.from_state()
-        except ValidationError:
-            self.save_state()
-            log.warning("Rewritten storage file of validation error.")
-            return
-
-        self.slug_to_movie.update(
-            data.slug_to_movie,
-        )
-        log.warning("Recovered data from storage file.")
 
     def get(self) -> list[Movie]:
         return [
