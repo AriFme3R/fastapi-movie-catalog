@@ -15,9 +15,9 @@ DescriptionString = Annotated[
 
 class MovieBase(BaseModel):
     title: str
-    description: DescriptionString = ""
     year: int
     duration: int
+    description: DescriptionString
 
 
 class MovieCreate(MovieBase):
@@ -30,6 +30,7 @@ class MovieCreate(MovieBase):
         MinLen(3),
         MaxLen(30),
     ]
+    description: DescriptionString = ""
 
 
 class MovieUpdate(MovieBase):
@@ -37,10 +38,8 @@ class MovieUpdate(MovieBase):
     Модель для обновления данных о фильме
     """
 
-    description: DescriptionString
 
-
-class MoviePartialUpdate(MovieBase):
+class MoviePartialUpdate(BaseModel):
     """
     Модель для частичного обновления данных о фильме
     """

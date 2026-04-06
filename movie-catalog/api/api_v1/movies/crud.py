@@ -1,5 +1,7 @@
 import logging
 
+from typing import cast, Iterable
+
 from pydantic import (
     BaseModel,
 )
@@ -37,7 +39,10 @@ class MoviesStorage(BaseModel):
     def get(self) -> list[Movie]:
         return [
             Movie.model_validate_json(value)
-            for value in redis.hvals(name=config.REDIS_NAME_HASH_MOVIES)
+            for value in cast(
+                Iterable[str],
+                redis.hvals(name=config.REDIS_NAME_HASH_MOVIES),
+            )
         ]
 
     def get_by_slug(self, slug: str) -> Movie | None:
@@ -46,13 +51,17 @@ class MoviesStorage(BaseModel):
             key=slug,
         )
         if data:
+            assert isinstance(data, str)
             return Movie.model_validate_json(data)
         return None
 
     def exists(self, slug: str) -> bool:
-        return redis.hexists(
-            name=config.REDIS_NAME_HASH_MOVIES,
-            key=slug,
+        return cast(
+            bool,
+            redis.hexists(
+                name=config.REDIS_NAME_HASH_MOVIES,
+                key=slug,
+            ),
         )
 
     @classmethod

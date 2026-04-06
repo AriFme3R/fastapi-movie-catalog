@@ -1,6 +1,7 @@
 from .users_helper import AbstractUsersHelper
 from redis import Redis
 from core import config
+from typing import cast
 
 
 class RedisUsersHelper(AbstractUsersHelper):
@@ -17,8 +18,14 @@ class RedisUsersHelper(AbstractUsersHelper):
             decode_responses=True,
         )
 
-    def get_user_password(self, username: str) -> str:
-        return self.redis.get(username)
+    def get_user_password(
+        self,
+        username: str,
+    ) -> str | None:
+        return cast(
+            str | None,
+            self.redis.get(username),
+        )
 
 
 redis_users = RedisUsersHelper(

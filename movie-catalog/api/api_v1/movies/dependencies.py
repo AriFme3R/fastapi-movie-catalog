@@ -121,6 +121,7 @@ def user_basic_auth_required(
     if request.method not in UNSAFE_METHODS:
         return
 
+    assert isinstance(credentials, HTTPBasicCredentials)
     return validate_user_auth(credentials)
 
 

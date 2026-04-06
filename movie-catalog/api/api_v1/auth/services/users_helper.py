@@ -4,7 +4,7 @@ from abc import ABC, abstractmethod
 class AbstractUsersHelper(ABC):
 
     @abstractmethod
-    def get_user_password(self, username: str) -> str:
+    def get_user_password(self, username: str) -> str | None:
         pass
 
     @classmethod
