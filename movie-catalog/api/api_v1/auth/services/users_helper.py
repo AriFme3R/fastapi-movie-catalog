@@ -8,14 +8,14 @@ class AbstractUsersHelper(ABC):
         pass
 
     @classmethod
-    def check_password_math(cls, password1: str, password2: str):
+    def check_password_math(cls, password1: str, password2: str) -> bool:
         return password1 == password2
 
     def validate_user_password(
         self,
         username: str,
         password: str,
-    ):
+    ) -> bool:
         db_password = self.get_user_password(username)
         if db_password is None:
             return False

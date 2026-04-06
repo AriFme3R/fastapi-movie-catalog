@@ -13,3 +13,6 @@ dependencies = [
 dev = [
     "mypy>=1.19.1",
 ]
+
+[tool.mypy]
+strict = true

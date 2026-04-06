@@ -65,7 +65,7 @@ def prefetch_movie(
 
 def validate_api_token(
     api_token: HTTPAuthorizationCredentials,
-):
+) -> None:
     if redis_tokens.token_exists(api_token.credentials):
         return
 
@@ -83,7 +83,7 @@ def api_token_required(
     ] = None,
 ) -> None:
     if request.method not in UNSAFE_METHODS:
-        return
+        return None
 
     if not api_token:
         raise HTTPException(
@@ -117,9 +117,9 @@ def user_basic_auth_required(
         HTTPBasicCredentials | None,
         Depends(user_basic_auth),
     ] = None,
-):
+) -> None:
     if request.method not in UNSAFE_METHODS:
-        return
+        return None
 
     assert isinstance(credentials, HTTPBasicCredentials)
     return validate_user_auth(credentials)
@@ -135,9 +135,9 @@ def api_token_or_user_auth_required(
         HTTPBasicCredentials | None,
         Depends(user_basic_auth),
     ] = None,
-):
+) -> None:
     if request.method not in UNSAFE_METHODS:
-        return
+        return None
 
     if api_token:
         return validate_api_token(api_token)

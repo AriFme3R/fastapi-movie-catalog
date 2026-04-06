@@ -55,7 +55,7 @@ def get_movie_details(
 def update_movie_details(
     movie: MovieBySlug,
     movie_in: MovieUpdate,
-):
+) -> Movie:
     return storage.update(
         movie=movie,
         movie_in=movie_in,
@@ -82,5 +82,5 @@ def update_partial_movie_details(
 )
 def delete_movie(
     movie: MovieBySlug,
-):
+) -> None:
     storage.delete(movie=movie)

@@ -28,7 +28,7 @@ app.include_router(api_router)
 def read_root(
     request: Request,
     name: str = "World",
-):
+) -> dict[str, str]:
     docs_url = request.url.replace(
         path="/docs",
         query={},
@@ -38,5 +38,6 @@ def read_root(
         "docs": str(docs_url),
     }
 
-if __name__ == '__main__':
-    uvicorn.run('main:app')
+
+if __name__ == "__main__":
+    uvicorn.run("main:app")

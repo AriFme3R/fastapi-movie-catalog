@@ -65,7 +65,7 @@ class MoviesStorage(BaseModel):
         )
 
     @classmethod
-    def save_movie(cls, movie: Movie):
+    def save_movie(cls, movie: Movie) -> None:
         redis.hset(
             name=config.REDIS_NAME_HASH_MOVIES,
             key=movie.slug,
