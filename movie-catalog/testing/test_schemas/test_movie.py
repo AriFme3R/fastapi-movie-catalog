@@ -25,6 +25,44 @@ class BookCreateTestCase(TestCase):
         self.assertEqual(movie_in.duration, movie.duration)
         self.assertEqual(movie_in.year, movie.year)
 
+    def test_movie_create_accepts_different_slug(self) -> None:
+        slugs = [
+            "foobar",
+            # "r",
+            # "qr",
+            "some-slug",
+            # "new-some-slug" * 10,
+        ]
+        for slug in slugs:
+            with self.subTest(slug=slug, msg=f"test-slug-{slug}"):
+                movie_in = MovieCreate(
+                    slug=slug,
+                    title="some title",
+                    description="some desc",
+                    duration=100,
+                    year=2025,
+                )
+                self.assertEqual(slug, movie_in.slug)
+
+    def test_movie_create_accepts_different_pages(self) -> None:
+        durations = [
+            10,
+            15,
+            # 30.3,
+            100,
+            # 100.3,
+        ]
+        for duration in durations:
+            with self.subTest(duration=duration, msg=f"test-slug-{duration}"):
+                movie_in = MovieCreate(
+                    slug="some-slug",
+                    title="some title",
+                    description="some desc",
+                    duration=duration,
+                    year=2025,
+                )
+                self.assertEqual(duration, movie_in.duration)
+
 
 class MovieUpdateTestCase(TestCase):
     def test_movie_can_be_updated_from_create_schema(self) -> None:
