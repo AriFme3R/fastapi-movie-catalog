@@ -7,6 +7,8 @@ from schemas.movie import (
 
 from unittest import TestCase
 
+from pydantic import ValidationError
+
 
 class BookCreateTestCase(TestCase):
     def test_movie_can_be_created_from_create_schema(self) -> None:
@@ -24,6 +26,33 @@ class BookCreateTestCase(TestCase):
         self.assertEqual(movie_in.title, movie.title)
         self.assertEqual(movie_in.duration, movie.duration)
         self.assertEqual(movie_in.year, movie.year)
+
+    def test_movie_slug_too_short(self) -> None:
+        with self.assertRaises(ValidationError) as exc_info:
+            MovieCreate(
+                slug="r",
+                title="some title",
+                description="some desc",
+                duration=100,
+                year=2025,
+            )
+
+        detail_exception = exc_info.exception.errors()[0]
+        expected = "string_too_short"
+        self.assertEqual(expected, detail_exception["type"])
+
+    def test_movie_slug_too_short_with_regex(self) -> None:
+        with self.assertRaisesRegex(
+            expected_exception=ValidationError,
+            expected_regex="String should have at least 3 characters",
+        ):
+            MovieCreate(
+                slug="r",
+                title="some title",
+                description="some desc",
+                duration=100,
+                year=2025,
+            )
 
     def test_movie_create_accepts_different_slug(self) -> None:
         slugs = [
